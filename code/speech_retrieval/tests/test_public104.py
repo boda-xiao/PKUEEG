@@ -75,7 +75,8 @@ class PublicReleaseTests(unittest.TestCase):
             self.assertEqual(set(group), set(subjects))
             self.assertEqual(int(row["n_subjects"]), len(subjects))
             self.assertAlmostEqual(float(row["macro_accuracy_mean"]), statistics.mean(group.values()))
-            self.assertAlmostEqual(float(row["macro_accuracy_sem"]), statistics.stdev(group.values()) / 5)
+            self.assertAlmostEqual(float(row["macro_accuracy_sem"]),
+                                   statistics.stdev(group.values()) / len(group) ** 0.5)
 
 
 if __name__ == "__main__":

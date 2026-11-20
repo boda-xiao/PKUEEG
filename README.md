@@ -5,7 +5,7 @@ dataset with 25 participants, three recording days, and 50 stories (17/16/17
 stories by day).
 
 - **Data:** [PKUEEG on OpenNeuro](https://openneuro.org/datasets/ds008834)
-- **Published data snapshot:** [ds008834, version 1.0.3](https://openneuro.org/datasets/ds008834/versions/1.0.3)
+- **Data snapshot for section 4.4:** [ds008834, version 1.0.4](https://openneuro.org/datasets/ds008834/versions/1.0.4) ([DOI](https://doi.org/10.18112/openneuro.ds008834.v1.0.4))
 - **Code:** [boda-xiao/PKUEEG](https://github.com/boda-xiao/PKUEEG)
 - **Instructions:** [running the analyses](docs/RUNNING.md),
   [feature extraction](docs/FEATURES.md), and
@@ -13,7 +13,7 @@ stories by day).
 
 ## Scope and version compatibility
 
-This is a **code-only companion repository**, prepared from the locally maintained
+This is a **companion-code repository**, originally prepared from the locally maintained
 `PKUEEG_release_20260909` code as inspected on 2026-09-20. It includes later
 2026-09-19 code imports from an earlier candidate. The local package name is not
 an OpenNeuro version identifier: these additions do not retroactively change
@@ -21,7 +21,8 @@ the already published OpenNeuro 1.0.0 snapshot.
 
 The repository does not contain raw EEG, preprocessed EEG, audio, transcripts,
 time-series stimulus features, behavioral accuracy, pretrained neural-model
-weights, or historical experiment results. Download the dataset separately.
+weights, or fitted models. Download the dataset separately. Two small
+[retrieval reference tables](code/speech_retrieval/reference/) are included to check reruns.
 A small frozen fastText lexical subset is included as an explicitly licensed
 exception; it is not an EEG/feature-time-series dataset.
 
@@ -31,7 +32,7 @@ exception; it is not an EEG/feature-time-series dataset.
 | Envelope, Mel, Chinese wav2vec2, word2vec and BERT extraction | `code/feature_extraction/stimulus_features/` | New recipes may differ from stored legacy arrays; neural models are external. |
 | ISC, envelope TRF, EEG prediction and signal QC | `code/technical_validation/` | Explicit external data paths are needed for this code-only checkout. |
 | Behavior-neural association | `code/technical_validation/` | Requires an authorized external behavioral table, not supplied here. |
-| Five-candidate speech retrieval | `code/speech_retrieval/` | Default features are envelope and wav2vec; word2vec is an explicit opt-in. |
+| Five-candidate speech retrieval (section 4.4) | [code/speech_retrieval/](code/speech_retrieval/README.md) | Uses the 1.0.4 envelope, Chinese wav2vec2 and time-aligned BERT features. |
 | BIDS/layout checks | `code/validate_layout.py`, `code/run_bids_validation.py` | Structural validation is not scientific validation. |
 | Historical packaging code | `code/provenance/legacy_layout/` | Provenance only; not entry points for the current layout. |
 
@@ -39,10 +40,8 @@ exception; it is not an EEG/feature-time-series dataset.
 Time-aligned BERT v3 consumes separately obtained, validated MFA-v3 alignment
 outputs. Existing legacy annotations cannot silently replace those inputs.
 
-The inspected local package contains 50 later-added `word2vec_100hz` arrays;
-their presence does not establish that OpenNeuro 1.0.0 contains them. The original
-two-feature retrieval configuration is preserved. The configuration helper below
-enables word2vec only when explicitly requested and all required files exist.
+Section 4.4 reads the released derivatives directly. Static word2vec is a
+separate extraction recipe and is **not** an input to this analysis.
 
 ## Quick start
 
@@ -62,20 +61,14 @@ export PKUEEG_DATA="/path/to/downloaded/PKUEEG"
 export PKUEEG_OUT="/path/to/new/PKUEEG-results"
 mkdir -p "$PKUEEG_OUT"
 
-# Make a new external config without changing the distributed defaults.
-python -B scripts/prepare_retrieval_config.py \
-  --dataset-root "$PKUEEG_DATA" \
-  --output-config "$PKUEEG_OUT/retrieval.yaml" \
-  --output-dir "$PKUEEG_OUT/retrieval-run"
-
-# Input checks only: this does not train a decoder.
+# Section 4.4: verify the 1.0.4 inputs, then train in a fresh external directory.
 python -B code/speech_retrieval/run_experiment.py \
-  --config "$PKUEEG_OUT/retrieval.yaml" --validate-only \
-  --output-dir "$PKUEEG_OUT/retrieval-input-check"
+  --dataset "$PKUEEG_DATA" --check-only
+python -B code/speech_retrieval/run_experiment.py \
+  --dataset "$PKUEEG_DATA" --work "$PKUEEG_OUT/retrieval-run"
 ```
 
-Use a fresh output path for each command. Input checking itself creates a report
-directory. Full training, plotting, TRF, preprocessing, and feature-extraction
+The retrieval input check is read-only. Plotting, TRF, preprocessing, and feature-extraction
 commands are documented in [RUNNING.md](docs/RUNNING.md) and
 [FEATURES.md](docs/FEATURES.md). Read the task-specific dependencies before
 running a different task: the legacy `code/requirements.txt` is not a complete
@@ -96,10 +89,11 @@ python -B code/technical_validation/pkueeg_trf_prediction.py --self-test
 ```
 
 Feature-recipe tests require that recipe's environment. Test results are summarized
-in [publication checks](docs/PUBLICATION_CHECKS.md). Synthetic tests, model-file
+in the [initial publication checks](docs/PUBLICATION_CHECKS.md). Synthetic tests, model-file
 hash checks and successful imports do **not** establish reproduction of all
-released arrays or manuscript results. Full scientific experiments were not
-rerun as part of the GitHub upload. Preserve the exact dataset snapshot, code
+released arrays or manuscript results. Section 4.4 has its own
+[real-data reference and comparison instructions](code/speech_retrieval/README.md).
+Preserve the exact dataset snapshot, code
 commit, runtime environment, input hashes, split files, and resolved configuration
 when reporting new analyses.
 
@@ -124,7 +118,7 @@ downloaded stimulus recordings or texts.
 ## Citation and support
 
 For the data, copy the citation and DOI from the exact
-[OpenNeuro snapshot](https://openneuro.org/datasets/ds008834/versions/1.0.0)
+[OpenNeuro snapshot](https://openneuro.org/datasets/ds008834)
 you actually used. For code, cite this repository together with its commit hash
 or a subsequently published code release. The code and dataset have independent
 version histories. No code DOI or paper DOI is asserted here.

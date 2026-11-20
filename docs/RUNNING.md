@@ -25,62 +25,27 @@ not presented as a sufficient environment for every task.
 
 ## Retrieval: input check, training and plotting
 
-```bash
-python -B scripts/prepare_retrieval_config.py \
-  --dataset-root "$PKUEEG_DATA" \
-  --output-config "$PKUEEG_OUT/retrieval.yaml" \
-  --output-dir "$PKUEEG_OUT/retrieval-run"
-
-python -B code/speech_retrieval/run_experiment.py \
-  --config "$PKUEEG_OUT/retrieval.yaml" --validate-only \
-  --output-dir "$PKUEEG_OUT/retrieval-input-check"
-
-# This is real training, not a data-free smoke test.
-python -B code/speech_retrieval/run_experiment.py \
-  --config "$PKUEEG_OUT/retrieval.yaml" --subjects sub-01 \
-  --output-dir "$PKUEEG_OUT/retrieval-sub01"
-
-```
-
-### Explicit optional full run
-
-The following block trains all 25 participants. Run it only when a full experiment
-is intended; it is not required for an input check or publication preflight.
+Download [OpenNeuro ds008834 1.0.4](https://doi.org/10.18112/openneuro.ds008834.v1.0.4).
+The manuscript analysis uses the stored 100-Hz envelope, 50-Hz wav2vec2
+and 50-Hz frame-level BERT. The two 50-Hz inputs are linearly interpolated
+within each story. Download the actual files rather than git-annex pointers.
 
 ```bash
-# Full experiment; it can be computationally expensive.
+# Read-only input and code check; does not train.
 python -B code/speech_retrieval/run_experiment.py \
-  --config "$PKUEEG_OUT/retrieval.yaml"
+  --dataset "$PKUEEG_DATA" --check-only
+
+# Full 25-participant experiment; retrieval-run must be a new directory.
+python -B code/speech_retrieval/run_experiment.py \
+  --dataset "$PKUEEG_DATA" --work "$PKUEEG_OUT/retrieval-run"
 
 python -B code/speech_retrieval/analyze_results.py \
-  --output-dir "$PKUEEG_OUT/retrieval-run"
+  --output-dir "$PKUEEG_OUT/retrieval-run/output"
 ```
 
-The helper rewrites only paths and explicitly selected features, preserving the
-original scientific hyperparameters. Config paths are relative to the generated
-YAML file. On Windows, code/data/config/result paths used by retrieval should be
-on the same drive; path snapshots use relative paths.
-
-Defaults remain envelope plus wav2vec, with subject/day-specific story splits,
-13/12/13 training stories, two validation and two test stories, 3/5/10-second
-windows, five candidates, and flattened Pearson matching. Group figures use
-SEM. Do not confuse these with manuscript figures using different aggregation
-or confidence-interval conventions. The stored 50-Hz wav2vec input is resampled
-to the 100-Hz analysis grid in memory; it is not native 100-Hz model output.
-
-For an explicitly authorized dataset/derivative containing all 50 static-word
-arrays, make a **different** config and result directory:
-
-```bash
-python -B scripts/prepare_retrieval_config.py \
-  --dataset-root "$PKUEEG_DATA" \
-  --output-config "$PKUEEG_OUT/retrieval-three-features.yaml" \
-  --output-dir "$PKUEEG_OUT/retrieval-three-features" \
-  --features envelope wav2vec word2vec
-```
-
-This does not generate missing arrays, verify their scientific equivalence,
-change the downloaded data, or update an OpenNeuro snapshot.
+See the [retrieval README](../code/speech_retrieval/README.md) for the input
+layout, scoring, parallelism, output tables and reference comparison. The old
+external-config helper is for custom or historical analyses, not section 4.4.
 
 ## Completeness and timing
 

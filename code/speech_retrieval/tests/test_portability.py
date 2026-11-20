@@ -9,7 +9,7 @@ import yaml
 
 from exp4.data import feature_specs_from_config, eeg_trial_path, require_external_output, load_feature
 import numpy as np
-from run_experiment import load_config, portable_config, subject_run_signature
+from ridge_decoder import load_config, portable_config, subject_run_signature
 
 
 MODULE_ROOT = Path(__file__).resolve().parents[1]

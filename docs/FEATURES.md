@@ -7,6 +7,12 @@ an already published OpenNeuro snapshot and do not establish that new outputs
 reproduce every historical array. No full feature-generation or scientific
 rerun is claimed by this documentation update.
 
+**Reproducing section 4.4?** Use the [retrieval entry point](../code/speech_retrieval/README.md)
+with the released **OpenNeuro 1.0.4** arrays. It uses the 100-Hz envelope directly
+and linearly interpolates the published 50-Hz wav2vec2 and BERT arrays to 100 Hz.
+Do not substitute the extractors' standalone 100-Hz products or static word2vec:
+those are different inputs.
+
 ## Recipes and inputs
 
 | Feature | Input | Output recipe |

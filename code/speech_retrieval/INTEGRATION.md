@@ -1,19 +1,13 @@
-# Integration scope (2026-09-19)
+# Speech-retrieval version history
 
-Source: `PKUEEG_release_candidate_20260908/code/speech_retrieval`.
-Target: `PKUEEG_release_20260909/code/speech_retrieval`.
+| Analysis | Inputs and alignment | How to run |
+| --- | --- | --- |
+| Section 4.4, OpenNeuro **1.0.4** | Envelope at 100 Hz; wav2vec2 and frame-level BERT at 50 Hz, linearly interpolated to 100 Hz within each story. | `run_experiment.py --dataset DATA --work NEW_WORK`. See the [task README](README.md). |
+| Earlier companion code | Envelope at 100 Hz and wav2vec2 at 50 Hz by default. The legacy loader used polyphase resampling for wav2vec2; optional local static word2vec was not BERT. | The [September implementation](https://github.com/boda-xiao/PKUEEG/tree/9cafde22dac729457f2f76ee1deffe76a41a8be5/code/speech_retrieval) records this protocol. The current entry point accepts an explicit `--config` for custom/legacy runs. |
 
-Only the copied code, configuration, documentation, and tests were adapted.
-Current input EEG and features are reused read-only; no historical model,
-result, log, data array, or obsolete source feature/checksum manifest is installed.
-
-Changes: public BIDS-like EEG paths; current feature directories; native 50-Hz
-wav2vec declared correctly and polyphase-resampled to the existing 100-Hz
-analysis grid in memory; unavailable word2vec explicitly disabled; case-insensitive
-channel validation; external output guards; updated portability tests and README.
-Ridge, splitting, lag, scoring and group-SEM algorithms retain the source defaults.
-
-Default input selection is now envelope + wav2vec. The current release differs
-from the 0908 candidate/repair data and a numerical equivalence claim would be
-incorrect. No full training rerun is part of this integration. Consult README.md
-for commands, inputs, outputs, and limitations.
+The original lagged ridge decoder, story splitting, candidate scoring and
+across-participant SEM calculations are retained. Input preparation is different,
+so passing the old YAML to the new entry point does **not** reproduce section 4.4.
+The default route checks the 1.0.4 input bytes before training; it never rewrites
+the OpenNeuro data. The [reference tables](reference/) summarize the 25-participant
+run on the refreshed inputs distributed in 1.0.4.

@@ -1,0 +1,2 @@
+# Keep the reference CSVs byte-identical to the decoder's csv.writer output.
+*.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol

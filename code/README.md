@@ -10,7 +10,7 @@ and [feature guide](../docs/FEATURES.md). Do not assume data exist beside this c
   frozen fastText/static-word extraction, BERT v3, and a retained legacy BERT script.
 - `technical_validation/`: completeness/timing, ISC, envelope TRF and held-out
   prediction, signal QC, and optional external-table behavioral analysis.
-- `speech_retrieval/`: lagged multi-output ridge decoding and five-candidate matching.
+- [`speech_retrieval/`](speech_retrieval/README.md): section 4.4 lagged ridge decoding and five-candidate matching on OpenNeuro 1.0.4.
 - `validate_layout.py`: read-only structure, metadata and array-header checks.
 - `run_bids_validation.py`: external BIDS-validator runner, not scientific validation.
 - `model_downloads/`: download-integration status; neural weights are not bundled.
@@ -43,10 +43,8 @@ no explicit bad-segment rejection, and no saved per-session ICA records. New
 feature recipes do not guarantee exact reproduction of stored legacy arrays.
 The BERT time rasterizer needs external validated MFA-v3 outputs; an executable
 MFA workflow is not bundled. Model files and behavioral accuracy are external.
-Scientific results are not distributed, and no full scientific rerun is claimed
-for this repository publication.
-
-The default retrieval configuration remains envelope plus wav2vec. Use the new
-external-config helper to select word2vec only when the actual required inputs
-are available. Stored 50-Hz wav2vec is resampled to the analysis grid in memory;
-it is not native 100-Hz extraction.
+The retrieval task ships two small [reference result tables](speech_retrieval/reference/);
+data arrays and fitted models are not distributed here. Its standard entry
+point reads the 1.0.4 envelope at 100 Hz and linearly interpolates published
+50-Hz wav2vec2 and BERT to the same grid. This does not require running the
+feature extractors. Static word2vec is not used in this experiment.

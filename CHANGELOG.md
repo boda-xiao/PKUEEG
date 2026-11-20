@@ -1,5 +1,14 @@
 # Code changelog
 
+## Section 4.4 retrieval · OpenNeuro 1.0.4
+
+- Update the existing `code/speech_retrieval/run_experiment.py` entry point to
+  verify the published EEG and feature files and train on envelope, wav2vec2
+  and frame-level BERT. Interpolate the two 50-Hz inputs linearly to 100 Hz
+  within each story; use the 100-Hz envelope unchanged.
+- Include reference participant/group tables and a comparison command. Explicit
+  legacy/custom configurations remain separate from the manuscript protocol.
+
 ## Initial companion-code publication - 2026-09-20
 
 - Import the inspected local 20260909 release code, including later 20260919

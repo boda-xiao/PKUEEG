@@ -16,10 +16,11 @@ from scipy.stats import t, ttest_1samp, ttest_rel
 from exp4.data import require_external_output
 
 
-FEATURES = ["envelope", "wav2vec", "word2vec"]
+FEATURES = ["envelope", "wav2vec", "bert", "word2vec"]
 FEATURE_LABELS = {
     "envelope": "Envelope",
-    "wav2vec": "wav2vec",
+    "wav2vec": "Wav2Vec2",
+    "bert": "BERT",
     "word2vec": "word2vec",
 }
 DAYS = ["day1", "day2", "day3"]
@@ -228,7 +229,7 @@ def write_markdown(
         "performed separately for each recording day. Error bars show between-subject "
         "SEM; chance accuracy is 20%. Above-chance tests are one-sided one-sample "
         "t-tests, with BH-FDR correction across the included conditions "
-        "(18 for the default two-feature complete run).\n\n",
+        f"({len(statistics)} in this run).\n\n",
         "## Accuracy\n\n",
         "| Feature | Day | Window | Mean accuracy | SEM | 95% CI | t | Raw p | FDR p |\n",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|\n",
@@ -262,8 +263,8 @@ def main() -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path(__file__).resolve().parents[3] / "pkueeg_speech_retrieval_public_20260919",
-        help="Output directory of the per-day 100-Hz experiment",
+        required=True,
+        help="Directory containing summary_subject.csv (WORK/output for the public experiment)",
     )
     args = parser.parse_args()
     output_dir = require_external_output(args.output_dir)
@@ -272,6 +273,9 @@ def main() -> None:
     missing = expected - set(subject_results.columns)
     if missing:
         raise ValueError(f"summary_subject.csv is missing columns: {sorted(missing)}")
+    unknown = set(subject_results.feature) - set(FEATURES)
+    if unknown:
+        raise ValueError(f"Unrecognized features in summary_subject.csv: {sorted(unknown)}")
     duplicates = subject_results.duplicated(
         ["subject", "day", "feature", "window_sec"]
     )

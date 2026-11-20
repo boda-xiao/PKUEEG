@@ -1,102 +1,90 @@
-# PKUEEG speech retrieval: public-release integration
+# Section 4.4 · Speech-segment retrieval from EEG
 
-For a standalone GitHub checkout with data stored separately, first use
-`scripts/prepare_retrieval_config.py` from the repository root; see
-[RUNNING.md](../../docs/RUNNING.md). The embedded-layout default commands below
-require code beside the dataset and are not the standalone Quickstart.
+Can a decoder identify which of five excerpts a participant heard? This analysis
+fits a lagged ridge decoder separately for the speech envelope, Chinese wav2vec2
+and time-aligned Chinese BERT. It reads the released features and EEG directly
+from [OpenNeuro ds008834 1.0.4](https://doi.org/10.18112/openneuro.ds008834.v1.0.4).
+No pretrained models, private alignments, word2vec files or feature extraction
+are needed to reproduce the retrieval experiment.
 
-This is the speech-retrieval implementation copied from the 20260908 candidate
-and adapted on 2026-09-19 to `PKUEEG_release_20260909`. It reconstructs speech
-features using a lagged multi-output ridge decoder, then performs five-candidate
-segment retrieval. No old results, fitted models, or feature arrays are included.
+## Run from the repository root
 
-**This is a code migration, not a reproduction of historical results.** The
-current public EEG and features differ from the candidate/repair inputs. The
-default preserves the earlier two-feature configuration rather than
-automatically switching to the later local three-feature set.
-No full 25-subject training rerun was performed during this integration.
-
-## Inputs and alignment
-
-All configured input paths are relative to the YAML file, not the working directory.
-
-| Input | Release-root-relative location | Native sampling rate |
-|---|---|---:|
-| EEG | `derivatives/preproc_40hz/sub-XX/ses-dayD/eeg/sub-XX_ses-dayD_task-audio_desc-storyNN_eeg.npz` | 250 Hz |
-| Envelope | `derivatives/stimulus_features/envelope/envelope_100hz/N_envelope.npy` | 100 Hz |
-| wav2vec | `derivatives/stimulus_features/wav2vec2/wav2vec2_layer9_50hz/story-NN_wav2vec2-layer9.npy` | 50 Hz |
-
-N is unpadded (1--50); NN is zero-padded (01--50). EEG is read in its stored
-microvolt scale for all days, with no additional Day 3 scale conversion. Channel
-names are matched case-insensitively and the same 57 common channels are retained.
-The public files are not replaced, re-extracted, or rewritten by this module.
-
-EEG is resampled from 250 to 100 Hz. The stored 50-Hz wav2vec feature is resampled
-to 100 Hz **in memory using `scipy.signal.resample_poly`**, the existing loader's
-polyphase method; this is not linear interpolation or native 100-Hz extraction,
-and it does not create new temporal information. Envelope remains at 100 Hz.
-Arrays align at time zero and are cropped to their common minimum length across
-the selected features. Switching the feature subset may change the crop length.
-
-The original imported config declares word2vec unavailable. The later inspected
-local release contains 50 static-word arrays, but that does not establish their
-presence in the already published OpenNeuro 1.0.0 snapshot. The new external-config
-helper can explicitly enable word2vec after checking every required input file.
-Direct `--features word2vec` with the unchanged original config still raises an
-unavailable-input error; BERT is not silently substituted.
-`config_acoustic.yaml` is retained for compatibility, defaults to the same two
-default inputs, and does not imply that acoustic word2vec has been supplied.
-
-## Scientific settings retained from the source module
-
-- Train separately for each participant and each recording day.
-- Day 1: stories 1--17, 13 train / 2 validation / 2 test; Day 2: 18--33,
-  12 / 2 / 2; Day 3: 34--50, 13 / 2 / 2.
-- Subject/day-specific deterministic splits use seed 20260805; split files are
-  saved with outputs. All features within a subject/day share its split.
-- Common-average referencing; train-only normalization; standardized EEG
-  clipping at +/-20. No new bad-segment rejection or interpolation is added.
-- Ridge decoder, MSE validation, 0--500 ms EEG lag at 50-ms steps; seven alpha
-  candidates from 0.0001 through 100. No PCA or feature-extraction step.
-- Retrieval uses 3, 5, and 10-second nonoverlapping windows, one positive plus
-  four same-trial negative candidates, and flattened Pearson correlation.
-- Group summaries keep days separate; error bars show across-subject SEM.
-
-## Run
-
-Use Python 3.10 or later and an isolated environment. From `code/speech_retrieval`:
+Use Python 3.10 and download the actual 1.0.4 file contents, not git-annex
+pointers. Keep the data, checkout and new working directory separate. On
+Windows, keep these locations on the same drive. The following is a shell example:
 
 ```bash
-python -m pip install -r requirements.txt
-python -B -m unittest discover -s tests -v
-python -B run_experiment.py --validate-only --output-dir ../../../pkueeg_retrieval_input_check
-python -B run_experiment.py --subjects sub-01 --output-dir ../../../pkueeg_retrieval_new_run
-python -B run_experiment.py --output-dir ../../../pkueeg_retrieval_full_run
-python -B analyze_results.py --output-dir ../../../pkueeg_retrieval_full_run
+python -m pip install -r code/speech_retrieval/requirements.txt
+export PKUEEG_DATA=/data/PKUEEG-1.0.4
+export PKUEEG_RUN=/analysis/pkueeg-retrieval
+
+# Read-only: check the inputs and decoder without training.
+python -B code/speech_retrieval/run_experiment.py --dataset "$PKUEEG_DATA" --check-only
+
+# Fit all 25 participants; PKUEEG_RUN must not already exist.
+python -B code/speech_retrieval/run_experiment.py --dataset "$PKUEEG_DATA" --work "$PKUEEG_RUN"
+python -B code/speech_retrieval/analyze_results.py --output-dir "$PKUEEG_RUN/output"
 ```
 
-The output-directory argument is relative to the current working directory.
-By default, output is a sibling of the release named
-`pkueeg_speech_retrieval_public_20260919`. Both experiment and plotting CLI reject
-output directories inside the release (including resolved symlinks). Use a fresh
-external directory per run and `-B` to prevent Python bytecode caches in the package.
-Ensure that the output parent is writable. The input-check command reads EEG
-headers/channel names and feature shapes/sampled values; it is not a complete
-artifact-quality or scientific-validity check.
+Use `--workers` and `--threads` to set the number of parallel workers and
+linear-algebra threads per worker. If memory is limited, try `--workers 1 --threads 2`.
+The GitHub checkout supplies the code, input hashes and reference
+tables; OpenNeuro supplies the EEG and stimulus arrays. Version 1.0.3 has the
+same feature paths but different file contents and does not pass this check.
 
-Outputs include `config_resolved.yaml`, `run_metadata.json`, per-subject/day
-split/model/metric files, `summary_subject.csv`, and `summary_group.csv`. Plotting
-adds statistics and feature-wise figures under the external output directory.
+## What the decoder reads
 
-## Provenance and limitations
+| Input (relative to the dataset root) | Role |
+| --- | --- |
+| `derivatives/preproc_40hz/` | 250-Hz EEG: 50 story trials per participant, 57 common channels |
+| `derivatives/stimulus_features/envelope/envelope_100hz/` | One-dimensional envelope at 100 Hz; used unchanged |
+| `derivatives/stimulus_features/wav2vec2/wav2vec2_layer9_50hz/` | Chinese wav2vec2 layer 9, 1,024 dimensions, nominally 50 Hz |
+| `derivatives/stimulus_features/bert/time_aligned/bert_50hz/` | Word-time-aligned BERT layer 12, 768 dimensions, 50 Hz |
+| `derivatives/stimulus_features/bert/word_level/` | Corresponding word-level BERT files; **verified, not fitted** |
 
-The historical `feature_inputs*.tsv` and `package_checksums.tsv` from the source
-candidate do not describe these inputs or migrated code and are not distributed
-as current manifests. Do not infer current data hashes from historical candidate
-manifests or treat old scores as validation of OpenNeuro ds008834 version 1.0.0.
-Use the public release's own metadata and inventories for its data provenance.
-The current preprocessing limitations documented by the release remain unchanged.
+The input check verifies hashes for 1,250 EEG files, 200 stimulus files (50
+per family) and the pinned decoder implementation. For each story separately,
+wav2vec2 and BERT are linearly interpolated to 100 Hz: the original frames
+stay at 0, 20, 40, … ms; the intervening 10-ms frames are the means of their
+two neighbors. The last original frame is held for the final 10 ms. EEG is
+resampled separately from 250 to 100 Hz using polyphase filtering. The signals
+are cropped to their common temporal support in each story.
 
-`exp4/` retains the source package structure: data loading, ridge fitting,
-retrieval evaluation, and dataset checks. `tests/` contains synthetic algorithm
-and migration/portability tests. These are not formal experiment results.
+## Training and scoring
+
+| Day | Stories | Train / validation / test (whole stories) |
+| --- | --- | --- |
+| 1 | 1–17 | 13 / 2 / 2 |
+| 2 | 18–33 | 12 / 2 / 2 |
+| 3 | 34–50 | 13 / 2 / 2 |
+
+Splits are participant- and day-specific (seed 20260805) and shared across
+features. EEG is common-average referenced. Normalization is estimated from
+training data; standardized EEG is clipped at ±20. EEG at delays of 0–500 ms
+(50-ms steps) is used to reconstruct each stimulus frame. Validation MSE
+selects the ridge penalty from seven powers of ten, from 10⁻⁴ to 10².
+
+Each nonoverlapping 3-, 5- or 10-s test window has one target and four different
+same-story alternatives. The candidate with the largest Pearson correlation
+to the reconstruction wins, after flattening time and feature dimensions.
+Chance is 20%. Group means and SEMs are computed across the 25 participants
+separately for each day, feature and window length.
+
+## Results and verification
+
+- `output/summary_subject.csv`: 675 participant × day × feature × window rows;
+  `output/summary_group.csv`: 27 group means and SEMs.
+- `output/figures/`: feature-specific plots produced by the plotting command.
+
+The full run audits candidate windows and story splits, refits one participant
+(`sub-01`), and checks the summaries against the [participant](reference/summary_subject.csv)
+and [group](reference/summary_group.csv) references. To repeat the table check:
+
+```bash
+python -B code/speech_retrieval/compare_reference.py "$PKUEEG_RUN/output"
+```
+
+The comparison checks the number of test windows and correct choices in each
+participant condition, then the 27 mean accuracies and SEMs. See
+[integration history](INTEGRATION.md) for the relationship to the earlier
+two-feature analysis and its explicit `--config` mode.

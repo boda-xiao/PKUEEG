@@ -12,7 +12,16 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
+
+# Dispatch before importing the optional long-format pipeline's dependencies.
+# Keeping that pipeline's public function intact also preserves the validation runner.
+if __name__ == "__main__" and sys.argv[1:2] == ["figure6"]:
+    from figure6.analyze import main as run_figure6
+    del sys.argv[1]
+    run_figure6()
+    raise SystemExit(0)
 
 import matplotlib
 

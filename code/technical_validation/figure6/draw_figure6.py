@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import reportlab
 from PIL import Image, PngImagePlugin
 from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
@@ -22,6 +23,33 @@ BANDS = ["#EDF3F6", "#EFF4F2", "#F8F3ED"]
 META = "Paired participant-by-recording-day comprehension and held-out EEG prediction summaries."
 
 
+def _font_pair():
+    """Prefer the reference Arial files; otherwise use a local portable pair."""
+    override = os.environ.get("PKUEEG_FONT_DIR")
+    if override or os.name == "nt":
+        directory = (Path(override).expanduser() if override else
+                     Path(os.environ.get("WINDIR") or "C:/Windows") / "Fonts")
+        paths = [directory / name for name in ("arial.ttf", "arialbd.ttf")]
+        if all(p.is_file() for p in paths):
+            faces = ("PKUArial", "PKUArialBold")
+            for face, p in zip(faces, paths):
+                pdfmetrics.registerFont(TTFont(face, str(p)))
+            return faces
+        if override:
+            raise ValueError("PKUEEG_FONT_DIR must contain arial.ttf and arialbd.ttf; "
+                             "unset it to use the portable fonts.")
+    # Embedded font files in the official ReportLab wheel: no system font lookup.
+    directory = Path(reportlab.__file__).parent / "fonts"
+    paths = [directory / name for name in ("Vera.ttf", "VeraBd.ttf")]
+    if all(p.is_file() for p in paths):
+        faces = ("PKUVera", "PKUVeraBold")
+        for face, p in zip(faces, paths):
+            pdfmetrics.registerFont(TTFont(face, str(p)))
+        return faces
+    # Some Linux distributors split optional font files into their own package.
+    return "Helvetica", "Helvetica-Bold"
+
+
 def draw(pairs, stats, out_dir):
     """Save a vector PDF and 600-dpi PNG. accuracy is a fraction, not a percentage."""
     out_dir = Path(out_dir)
@@ -32,13 +60,11 @@ def draw(pairs, stats, out_dir):
     c.setTitle("PKUEEG: Comprehension accuracy and held-out EEG prediction")
     c.setSubject(META)
     c.scale(page_size[0] / W, page_size[1] / H)
-    font_dir = Path(os.environ.get("PKUEEG_FONT_DIR", "C:/Windows/Fonts"))
-    for face, name in (("PKUArial", "arial.ttf"), ("PKUArialBold", "arialbd.ttf")):
-        pdfmetrics.registerFont(TTFont(face, str(font_dir / name)))
+    regular_font, bold_font = _font_pair()
 
     def txt(x, y, s, fs, where="center", bold=False):
         c.setFillColor(HexColor(INK))
-        c.setFont("PKUArialBold" if bold else "PKUArial", fs)
+        c.setFont(bold_font if bold else regular_font, fs)
         {"left": c.drawString, "center": c.drawCentredString,
          "right": c.drawRightString}[where](x, H - y - 0.33 * fs, s)
 
@@ -114,7 +140,7 @@ def draw(pairs, stats, out_dir):
                 yy = ypixel(tick); line(left - 5, yy, left, yy); txt(left - 10, yy, f"{tick:.2f}", 22.4, "right")
 
     c.saveState(); c.translate(20, H - 222); c.rotate(90)
-    c.setFont("PKUArial", 24.5); c.setFillColor(HexColor(INK))
+    c.setFont(regular_font, 24.5); c.setFillColor(HexColor(INK))
     c.drawCentredString(0, -24.5 * .33, "Comprehension accuracy (%)"); c.restoreState()
     txt(595, 407, "Held-out EEG prediction (Pearson r)", 25)
     txt(66, 450, "d", 30, "left", True)
@@ -149,8 +175,18 @@ def draw(pairs, stats, out_dir):
     else:
         import pypdfium2 as pdfium
         pdf = pdfium.PdfDocument(str(dest))
-        page = pdf[0]; rendered = page.render(scale=600 / 72).to_pil().convert("RGB")
-        page.close(); pdf.close()
+        try:
+            page = pdf[0]
+            try:
+                bitmap = page.render(scale=600 / 72)
+                try:
+                    rendered = bitmap.to_pil().convert("RGB")
+                finally:
+                    bitmap.close()
+            finally:
+                page.close()
+        finally:
+            pdf.close()
     if rendered.size != (3750, 2063):
         rendered = rendered.resize((3750, 2063), Image.Resampling.LANCZOS)
     meta = PngImagePlugin.PngInfo(); meta.add_text("Description", META)

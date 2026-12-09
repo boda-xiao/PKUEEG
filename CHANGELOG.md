@@ -1,5 +1,14 @@
 # Code changelog
 
+## Section 4.3 Figure 6 · OpenNeuro 1.0.4
+
+- Reproduce the four-panel figure directly from the public participant-day
+  comprehension TSV and the full TRF prediction CSV. See the
+  [running guide](docs/RUNNING.md#behavior-neural-analysis-section-43) for
+  dependencies and commands. The analysis is unchanged.
+- Distinguish the initial OpenNeuro release (1.0.0) from the manuscript
+  data snapshot for sections 4.3 and 4.4 (1.0.4).
+
 ## Section 4.4 retrieval · OpenNeuro 1.0.4
 
 - Update the existing `code/speech_retrieval/run_experiment.py` entry point to

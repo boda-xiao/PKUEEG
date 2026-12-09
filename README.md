@@ -5,7 +5,7 @@ dataset with 25 participants, three recording days, and 50 stories (17/16/17
 stories by day).
 
 - **Data:** [PKUEEG on OpenNeuro](https://openneuro.org/datasets/ds008834)
-- **Data snapshot for section 4.4:** [ds008834, version 1.0.4](https://openneuro.org/datasets/ds008834/versions/1.0.4) ([DOI](https://doi.org/10.18112/openneuro.ds008834.v1.0.4))
+- **Data snapshot for sections 4.3 and 4.4:** [ds008834, version 1.0.4](https://openneuro.org/datasets/ds008834/versions/1.0.4) ([DOI](https://doi.org/10.18112/openneuro.ds008834.v1.0.4))
 - **Code:** [boda-xiao/PKUEEG](https://github.com/boda-xiao/PKUEEG)
 - **Behavioral summary:** [Comprehension accuracy by participant and recording day](reference/pkueeg_comprehension_accuracy.tsv)
 - **Instructions:** [running the analyses](docs/RUNNING.md),
@@ -35,7 +35,7 @@ exception; it is not an EEG/feature-time-series dataset.
 | EEG preprocessing | `code/preprocessing/` | Legacy entry point with documented limitations; not a byte-exact reproduction guarantee. |
 | Envelope, Mel, Chinese wav2vec2, word2vec and BERT extraction | `code/feature_extraction/stimulus_features/` | New recipes may differ from stored legacy arrays; neural models are external. |
 | ISC, envelope TRF, EEG prediction and signal QC | `code/technical_validation/` | Supply explicit paths to the OpenNeuro derivatives. |
-| Behavior-neural association (section 4.3) | [Running guide](docs/RUNNING.md#behavior-neural-analysis-section-43) | Uses the included comprehension summary and separately computed held-out EEG prediction scores. |
+| Behavior-neural association (section 4.3) | [Reproduce Figure 6](docs/RUNNING.md#behavior-neural-analysis-section-43) | The four-panel figure uses the included comprehension TSV and the TRF output `subject_day_summary.csv`. |
 | Five-candidate speech retrieval (section 4.4) | [code/speech_retrieval/](code/speech_retrieval/README.md) | Uses the 1.0.4 envelope, Chinese wav2vec2 and time-aligned BERT features. |
 | BIDS/layout checks | `code/validate_layout.py`, `code/run_bids_validation.py` | Structural validation is not scientific validation. |
 | Historical packaging code | `code/provenance/legacy_layout/` | Provenance only; not entry points for the current layout. |

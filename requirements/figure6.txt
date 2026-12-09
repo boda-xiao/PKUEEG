@@ -1,0 +1,7 @@
+# Four-panel Figure 6 from the public behavior TSV and TRF subject_day_summary.csv.
+# pdftoppm is used when available; pypdfium2 handles PDF-to-PNG otherwise.
+# The legacy XLSX interface also needs openpyxl (not used by the public interface).
+numpy>=2.0,<3
+Pillow>=10
+reportlab>=4,<5
+pypdfium2>=4,<6

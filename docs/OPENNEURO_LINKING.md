@@ -58,8 +58,10 @@ generated those data, not merely an unrelated downstream-analysis repository.
 
 ## Proposed changelog entry
 
-If 1.0.0 remains the newest version and no data changes are pending, a metadata-only
-Patch release such as 1.0.1 is appropriate to consider. Suggested changelog text:
+Version 1.0.0 was the initial release. The manuscript analyses in sections 4.3
+and 4.4 use [version 1.0.4](https://openneuro.org/datasets/ds008834/versions/1.0.4).
+For a future metadata-only update, check the current public version and Draft
+before choosing a version number. Suggested changelog text:
 
 ```text
 Added the PKUEEG companion-code repository link and clarified code availability

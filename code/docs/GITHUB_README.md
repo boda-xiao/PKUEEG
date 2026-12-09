@@ -5,7 +5,8 @@ The maintained public entry point is now the
 
 - Code: https://github.com/boda-xiao/PKUEEG
 - Data: https://openneuro.org/datasets/ds008834
-- Published snapshot: https://openneuro.org/datasets/ds008834/versions/1.0.0
+- Initial OpenNeuro release (historical snapshot): [ds008834 v1.0.0](https://openneuro.org/datasets/ds008834/versions/1.0.0)
+- OpenNeuro data used for the manuscript analyses in sections 4.3 and 4.4: [ds008834 v1.0.4](https://openneuro.org/datasets/ds008834/versions/1.0.4)
 - Explicit-path commands: [RUNNING.md](../../docs/RUNNING.md)
 - Extraction status and models: [FEATURES.md](../../docs/FEATURES.md)
 - Reverse-link text: [OPENNEURO_LINKING.md](../../docs/OPENNEURO_LINKING.md)

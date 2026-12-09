@@ -113,10 +113,13 @@ python -B pkueeg_behavior_analysis.py --behavior ../../reference/pkueeg_comprehe
   --output-dir /path/to/new_behavior_results
 ```
 
-In the combined script use `--analyses behavior --behavior <summary TSV>` and
-`--prediction-summary <new prediction summary>`. See the
-[running guide](../../docs/RUNNING.md#behavior-neural-analysis-section-43)
-for the distinction between this entry point and the manuscript Figure 6 script.
+This command produces the three-panel diagnostic plot. To reproduce the
+**four-panel manuscript Figure 6** from the same public TSV and TRF CSV, use
+[`figure6/analyze.py`](figure6/analyze.py) with `--behavior`, `--neural-summary`
+and `--out`. The [running guide](../../docs/RUNNING.md#behavior-neural-analysis-section-43)
+includes the full prediction, installation and plotting commands.
+In the combined validation script, use `--analyses behavior --behavior <summary TSV>`
+and `--prediction-summary <new prediction summary>` for the diagnostic analysis.
 
 ## Statistical interpretation
 

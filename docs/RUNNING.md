@@ -88,13 +88,51 @@ TRF waveform fits and held-out EEG prediction are different analyses.
 
 ## Behavior-neural analysis (section 4.3)
 
-The repository provides the
-[comprehension summary](../reference/pkueeg_comprehension_accuracy.tsv) for
-25 participants across three recording days. The association script uses
-`participant_id`, `session_id` (`ses-day1` through `ses-day3`), and
-`comprehension_accuracy` (a fraction in [0, 1]). First run the forward
-prediction command above for all participants and all days, using
-`"$PKUEEG_OUT/prediction"` as its output directory.
+**Reproduce the four-panel Figure 6.** The two inputs are the repository's
+[comprehension summary](../reference/pkueeg_comprehension_accuracy.tsv)
+and the `subject_day_summary.csv` written by forward EEG prediction. No
+workbooks, wide-format score tables or manual conversions are needed.
+
+1. If you already have the full TRF output, skip to step 2. Otherwise install
+   the analysis environment above, download OpenNeuro
+   [ds008834 v1.0.4](https://openneuro.org/datasets/ds008834/versions/1.0.4),
+   and run the full prediction (not the one-participant smoke test):
+
+```bash
+python -B code/technical_validation/pkueeg_trf_prediction.py \
+  --formal-dir "$PKUEEG_DATA/derivatives/preproc_40hz" \
+  --envelope-dir "$PKUEEG_DATA/derivatives/stimulus_features/envelope/envelope_100hz" \
+  --subjects all --days all --output-dir "$PKUEEG_OUT/prediction"
+```
+
+2. From the repository root, install the figure dependencies and point the
+   figure command at the TRF output. Choose a new output directory:
+
+```bash
+python -m pip install -r requirements/figure6.txt
+python -B code/technical_validation/figure6/analyze.py \
+  --behavior reference/pkueeg_comprehension_accuracy.tsv \
+  --neural-summary "$PKUEEG_OUT/prediction/subject_day_summary.csv" \
+  --out "$PKUEEG_OUT/figure6"
+```
+
+The script matches `participant_id` and `session_id` in the TSV to `subject`
+and `day` in the CSV. It uses the TRF column `fisher_mean_pooled_channel_r`
+and requires all 75 distinct participant-day pairs. Outputs include
+`Figure6_behavior_neural.pdf`, `Figure6_behavior_neural.png`, the paired
+data, day-wise statistics and input checksums. For the manuscript data, the
+three within-day correlations round to **0.800, 0.768 and 0.806**.
+
+The plotting requirements include NumPy, Pillow, ReportLab and pypdfium2.
+No system font or external PDF converter is required: the renderer can use
+ReportLab's bundled font and pypdfium2. It prefers Windows Arial and
+`pdftoppm` (Poppler) when available. For the original font on another system,
+set `PKUEEG_FONT_DIR` to a directory containing both `arial.ttf` and
+`arialbd.ttf`. Fonts and PDF renderers can change pixels, not the statistics.
+Only the legacy Excel input mode requires the optional `openpyxl` package.
+
+**Alternative: three-panel diagnostic plot.** The earlier association command
+uses the same two tables, but produces a different plot and output filenames:
 
 ```bash
 python -B code/technical_validation/pkueeg_behavior_analysis.py \
@@ -102,12 +140,6 @@ python -B code/technical_validation/pkueeg_behavior_analysis.py \
   --neural-summary "$PKUEEG_OUT/prediction/subject_day_summary.csv" \
   --output-dir "$PKUEEG_OUT/behavior"
 ```
-
-This command computes the within-day statistics and produces a three-panel
-plot. The four-panel manuscript Figure 6 has a separate
-[entry point](../code/technical_validation/figure6/analyze.py): it expects a
-comprehension-summary workbook, an EEG-score workbook and a matching wide CSV
-of EEG scores. It does not take the public TSV directly.
 
 ## Legacy EEG preprocessing
 

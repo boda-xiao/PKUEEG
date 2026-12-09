@@ -16,14 +16,15 @@ Publishing this repository does not update OpenNeuro or the original local datas
 Processing, feature-extraction and technical-validation code is maintained at:
 https://github.com/boda-xiao/PKUEEG
 
-The GitHub repository is a code-only companion to this dataset. Its README
+The GitHub repository provides the companion code for this dataset. Its README
 documents dependencies, external resources, known limitations and version
 compatibility. Code additions do not retroactively change earlier OpenNeuro
 snapshots. Cite the dataset version actually analyzed and the exact code
 commit or code release used for the analysis.
 
-Behavioral accuracy tables and an executable MFA-v3 alignment workflow are not
-included in the initial companion-code publication. Model weights must be
+The GitHub repository also provides a participant-by-recording-day comprehension
+summary: https://github.com/boda-xiao/PKUEEG/blob/main/reference/pkueeg_comprehension_accuracy.tsv.
+An executable MFA-v3 alignment workflow is not included. Model weights must be
 obtained separately under their respective terms. Inclusion of extraction
 code does not imply exact reconstruction of every stored legacy feature.
 ```

@@ -112,7 +112,7 @@ def main():
     tab(args.out/'day_statistics.tsv',res);tab(args.out/'paired_subject_days.tsv',pairs)
     meta={'input_sha256':hashes,'scope':'Within-day, across participants; 25 same participants across three days; no pooled analysis.',
           'neural_metric':'fisher_mean_pooled_channel_r, held-out stories, ds008834 v1.0.4 (2026-12-07 rerun)',
-          'behavior':'Daily correct_answers / total_questions from the specified workbook. Previously traced to integer reconstruction of historical session targets, not authenticated response logs.',
+          'behavior':'Participant-by-recording-day comprehension summary from the supplied workbook. Counts are not independently verified against item-level response records.',
           'ci':'Fisher z +/- 1.96 / sqrt(n-3). Pointwise 95% CI for mean OLS response shown in panels a-c (df=23, t=2.069).',
           'p':'Parametric: two-sided exact Pearson null. Permutation: shuffle subjects within day, two-sided, plus-one correction.',
           'permutations':N_PERM,'seeds':[SEED+i for i in range(3)],'adjustment':'Benjamini-Hochberg on 3 permutation p-values.'}

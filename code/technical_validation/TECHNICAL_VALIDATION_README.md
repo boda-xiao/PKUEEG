@@ -10,8 +10,9 @@ These scripts were copied from `code/technical_validation/` in the PKUEEG
 release candidate dated 20260908 and adapted on 2026-09-19 to the public
 `PKUEEG_release_20260909` layout. The numerical methods and historical defaults
 are retained. This integration is **not a full rerun** and does not establish
-that historical results reproduce on the public data. No historical results
-or behavior data are included.
+that historical results reproduce on the public data. For behavior–neural
+association, the repository provides a
+[participant-by-recording-day comprehension summary](../../reference/pkueeg_comprehension_accuracy.tsv).
 
 It reads the released 1-40 Hz derivative and 100 Hz speech envelopes. Default
 paths are release-relative, without laboratory-specific absolute paths:
@@ -42,11 +43,11 @@ The speech-segment retrieval/decoding experiment is provided separately in
 3. `pkueeg_trf_prediction.py` performs nested, duration-balanced, story-disjoint
    cross-validation and calculates participant-level out-of-sample
    envelope-to-EEG correlations.
-4. `pkueeg_behavior_analysis.py` optionally merges explicitly supplied external
-   long-format accuracy values with the cross-validated neural
+4. `pkueeg_behavior_analysis.py` merges session-level comprehension accuracy
+   with the cross-validated neural
    scores, then reports Pearson correlations, Fisher 95% intervals,
-   permutation p values and Benjamini-Hochberg q values. Behavior data are not
-   distributed; this branch cannot run from the public release alone.
+   permutation p values and Benjamini-Hochberg q values. Pass the included
+   comprehension summary and the EEG prediction output explicitly.
 5. `pkueeg_low_neural_qc.py` reports low participant-day prediction values
    without automatically excluding them.
 6. `data_quality/` contains the chunked raw-signal and preprocessed-signal
@@ -74,7 +75,8 @@ bash run_pkueeg_technical_validation.sh
 ```
 
 The default workflow runs completeness, prediction, ISC/TRF and low-neural-value
-QC. It skips behavior because its data are not distributed. Raw signal-quality
+QC. It does not run the behavior analysis; use the command below for that step.
+Raw signal-quality
 analysis is substantially slower and is opt-in:
 
 ```bash
@@ -98,23 +100,23 @@ python -B pkueeg_trf_prediction.py --subjects sub-01 --days day1 --n-jobs 1 \
 
 It still fits all 17 day-1 stories and is not a full replication.
 
-## Optional external behavior input
+## Behavior–neural association inputs
 
-No private or deferred-release directory is searched automatically. Supply an
-authorized long-format TSV with `participant_id`, `session_id`, and
-`comprehension_accuracy`: 75 rows for 25 participants x 3 sessions, IDs
-`ses-day1` to `ses-day3`, accuracy fractions in [0, 1]. The wide table is not
-accepted.
+Supply the included long-format TSV with `participant_id`, `session_id`, and
+`comprehension_accuracy`: 75 rows for 25 participants × 3 sessions, IDs
+`ses-day1` to `ses-day3`, and accuracy fractions in [0, 1]. The wide table
+format is not accepted by this entry point. Run from this directory:
 
 ```bash
-python -B pkueeg_behavior_analysis.py --behavior /path/to/authorized_behavior_long.tsv \
+python -B pkueeg_behavior_analysis.py --behavior ../../reference/pkueeg_comprehension_accuracy.tsv \
   --neural-summary /path/to/prediction/subject_day_summary.csv \
   --output-dir /path/to/new_behavior_results
 ```
 
-In the combined script use `--analyses behavior --behavior <external TSV>` and
-`--prediction-summary <new prediction summary>`. Requesting behavior without
-its explicit input is an error, not permission to invent values.
+In the combined script use `--analyses behavior --behavior <summary TSV>` and
+`--prediction-summary <new prediction summary>`. See the
+[running guide](../../docs/RUNNING.md#behavior-neural-analysis-section-43)
+for the distinction between this entry point and the manuscript Figure 6 script.
 
 ## Statistical interpretation
 
@@ -124,9 +126,8 @@ correlations are averaged within channel, followed by Fisher-z averaging across
 channels. Stories from the same participant and repeated uses of a daily rest
 recording are not independent biological replicates. Prediction folds keep
 entire stories disjoint. Cross-day comparisons are descriptive because day,
-story set and acquisition system are confounded. Behavioral analysis uses only
-explicitly supplied observed accuracy values and contains no simulated or target
-correlations.
+story set and acquisition system are confounded. Behavioral associations are
+computed separately for each day using matched comprehension and EEG scores.
 
 ## Output safety update (2026-09-10)
 

@@ -7,6 +7,7 @@ stories by day).
 - **Data:** [PKUEEG on OpenNeuro](https://openneuro.org/datasets/ds008834)
 - **Data snapshot for section 4.4:** [ds008834, version 1.0.4](https://openneuro.org/datasets/ds008834/versions/1.0.4) ([DOI](https://doi.org/10.18112/openneuro.ds008834.v1.0.4))
 - **Code:** [boda-xiao/PKUEEG](https://github.com/boda-xiao/PKUEEG)
+- **Behavioral summary:** [Comprehension accuracy by participant and recording day](reference/pkueeg_comprehension_accuracy.tsv)
 - **Instructions:** [running the analyses](docs/RUNNING.md),
   [feature extraction](docs/FEATURES.md), and
   [OpenNeuro cross-link text](docs/OPENNEURO_LINKING.md).
@@ -19,9 +20,12 @@ This is a **companion-code repository**, originally prepared from the locally ma
 an OpenNeuro version identifier: these additions do not retroactively change
 the already published OpenNeuro 1.0.0 snapshot.
 
-The repository does not contain raw EEG, preprocessed EEG, audio, transcripts,
-time-series stimulus features, behavioral accuracy, pretrained neural-model
-weights, or fitted models. Download the dataset separately. Two small
+The repository provides a
+[participant-by-recording-day comprehension summary](reference/pkueeg_comprehension_accuracy.tsv)
+with 75 rows (25 participants × 3 days). It is a session-level table, not a record
+of individual responses. Download the EEG, audio, transcripts and time-series
+stimulus features separately from OpenNeuro. Pretrained neural-model weights and
+fitted models are not included. Two small
 [retrieval reference tables](code/speech_retrieval/reference/) are included to check reruns.
 A small frozen fastText lexical subset is included as an explicitly licensed
 exception; it is not an EEG/feature-time-series dataset.
@@ -30,8 +34,8 @@ exception; it is not an EEG/feature-time-series dataset.
 | --- | --- | --- |
 | EEG preprocessing | `code/preprocessing/` | Legacy entry point with documented limitations; not a byte-exact reproduction guarantee. |
 | Envelope, Mel, Chinese wav2vec2, word2vec and BERT extraction | `code/feature_extraction/stimulus_features/` | New recipes may differ from stored legacy arrays; neural models are external. |
-| ISC, envelope TRF, EEG prediction and signal QC | `code/technical_validation/` | Explicit external data paths are needed for this code-only checkout. |
-| Behavior-neural association | `code/technical_validation/` | Requires an authorized external behavioral table, not supplied here. |
+| ISC, envelope TRF, EEG prediction and signal QC | `code/technical_validation/` | Supply explicit paths to the OpenNeuro derivatives. |
+| Behavior-neural association (section 4.3) | [Running guide](docs/RUNNING.md#behavior-neural-analysis-section-43) | Uses the included comprehension summary and separately computed held-out EEG prediction scores. |
 | Five-candidate speech retrieval (section 4.4) | [code/speech_retrieval/](code/speech_retrieval/README.md) | Uses the 1.0.4 envelope, Chinese wav2vec2 and time-aligned BERT features. |
 | BIDS/layout checks | `code/validate_layout.py`, `code/run_bids_validation.py` | Structural validation is not scientific validation. |
 | Historical packaging code | `code/provenance/legacy_layout/` | Provenance only; not entry points for the current layout. |
@@ -100,7 +104,7 @@ when reporting new analyses.
 Known limitations include legacy preprocessing channel-name matching, no explicit
 bad-segment rejection or saved per-session ICA records in that entry point,
 differences between legacy and refreshed feature recipes, incomplete model-download
-automation, and external MFA/behavioral inputs. Some legacy output guards protect
+automation, and external MFA inputs. Some legacy output guards protect
 the checkout and specified input directories, not every sibling directory in an
 external dataset. Always choose an output location outside the entire dataset
 and checkout; do not override it to an input location.

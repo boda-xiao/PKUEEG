@@ -1,13 +1,14 @@
 # Publishing scope
 
 OpenNeuro hosts the BIDS data; [boda-xiao/PKUEEG](https://github.com/boda-xiao/PKUEEG)
-hosts this code-only companion. The initial publication is based on the local
+hosts the companion code. The initial publication is based on the local
 20260909 code with later additions, not a claim that every file is already in
 the published [1.0.0 snapshot](https://openneuro.org/datasets/ds008834/versions/1.0.0).
 
-The upload includes source code, documentation, configurations, tests, small
-model fingerprints, and a licensed frozen lexical subset. It excludes raw and
-preprocessed EEG, audio/text, time-series feature arrays, behavioral data,
+The repository includes source code, documentation, configurations, tests, small
+model fingerprints, a licensed frozen lexical subset, and the
+[participant-by-recording-day comprehension summary](../../reference/pkueeg_comprehension_accuracy.tsv).
+It excludes raw and preprocessed EEG, audio/text, time-series feature arrays,
 model weights, old results, private checks, caches, credentials and environments.
 `.bidsignore` is not an upload filter; the Git staged file list must be reviewed.
 

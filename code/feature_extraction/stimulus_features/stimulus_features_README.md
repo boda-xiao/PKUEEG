@@ -47,8 +47,8 @@ The small `word2vec_lexicon.npz` is a pretrained-model subset distributed under
 No end-to-end MFA alignment pipeline is included. BERT v3 time rasterization
 requires explicit external MFA v3 word intervals, excluded-year intervals and
 an alignment manifest. Existing legacy timings are not silently substituted.
-Technical-validation analysis code is included elsewhere in `code/`; analysis
-results and behavioral-accuracy tables are not supplied by this code package.
+Technical-validation analysis code is included separately in
+[`code/technical_validation/`](../../technical_validation/TECHNICAL_VALIDATION_README.md).
 
 The imported recipes do not establish numerical or bitwise equivalence to all
 legacy released arrays. Local additions also do not change an already published

@@ -687,7 +687,7 @@ def write_readable_summary(report: dict, results_dir: Path) -> None:
     lines = [
         "# PKUEEG technical validation summary",
         "",
-        "This workflow covers leave-one-out ISC, speech-envelope TRF morphology, and the observed behavior-neural analysis. Speech-segment retrieval decoding is intentionally outside its scope.",
+        "This workflow covers leave-one-out ISC, speech-envelope TRF morphology, and the association between session-level comprehension and neural tracking. Speech-segment retrieval decoding is intentionally outside its scope.",
         "",
     ]
     isc = report.get("isc")
@@ -732,7 +732,7 @@ def write_readable_summary(report: dict, results_dir: Path) -> None:
         )
     behavior = report.get("behavior")
     if isinstance(behavior, dict):
-        lines.extend(["## Observed behavior and neural tracking", ""])
+        lines.extend(["## Session-level comprehension and neural tracking", ""])
         for row in behavior.get("summary", []):
             lines.append(
                 f"- {row['day']}: mean accuracy = {row['mean_accuracy'] * 100:.1f}%; "
@@ -756,7 +756,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--formal-dir", type=Path, default=DEFAULT_FORMAL_DIR)
     parser.add_argument("--envelope-dir", type=Path, default=DEFAULT_ENVELOPE_DIR)
-    parser.add_argument("--behavior", type=Path, help="Explicit external long-format behavior TSV; not distributed")
+    parser.add_argument("--behavior", type=Path, help="Long-format comprehension summary TSV (repository: reference/pkueeg_comprehension_accuracy.tsv)")
     parser.add_argument("--prediction-summary", type=Path, default=DEFAULT_PREDICTION_SUMMARY)
     parser.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS_DIR)
     parser.add_argument("--figures-dir", type=Path, default=None)
@@ -771,7 +771,7 @@ def main() -> int:
     if args.n_jobs < 1:
         parser.error("n-jobs must be positive")
     if "behavior" in args.analyses and args.behavior is None:
-        parser.error("Behavior data are not distributed; supply --behavior explicitly")
+        parser.error("For behavior analysis, supply the comprehension summary with --behavior")
     protected_inputs = [args.formal_dir, args.envelope_dir, args.prediction_summary]
     if args.behavior is not None:
         protected_inputs.append(args.behavior)
@@ -793,7 +793,7 @@ def main() -> int:
             report = {}
     report.update({
         "scope": list(args.analyses),
-        "behavior_status": "explicit external input" if "behavior" in args.analyses else "not requested; data not distributed",
+        "behavior_status": "explicit summary TSV input" if "behavior" in args.analyses else "not requested",
         "excluded": ["speech-segment retrieval decoding"],
         "default_path_policy": "release-relative inputs and external, non-overwriting outputs",
         "common_eeg_channels": COMMON_CHANNELS,

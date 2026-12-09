@@ -4,7 +4,7 @@ All examples start in the repository root and use a Linux shell. Use Python 3.10
 and separate task environments. Set `PKUEEG_DATA` to the root containing
 `dataset_description.json`, `sub-01/`, `stimuli/`, and `derivatives/`.
 Set `PKUEEG_OUT` to a new writable directory outside both the data and code.
-Do not rely on the preserved package-relative defaults in a code-only checkout.
+Do not rely on the preserved package-relative defaults in a standalone checkout.
 
 ## Analysis environment
 
@@ -86,19 +86,28 @@ python -B code/technical_validation/pkueeg_validation_recheck.py \
 Consult `--help` and the task README for statistical definitions. Descriptive
 TRF waveform fits and held-out EEG prediction are different analyses.
 
-## Optional behavior-neural analysis
+## Behavior-neural analysis (section 4.3)
 
-An authorized external long-format TSV is required: `participant_id`,
-`session_id` (`ses-day1` through `ses-day3`), and `comprehension_accuracy` in
-[0, 1], with one row for each of 25 subjects x 3 days. This table is not supplied
-or synthesized. First obtain new prediction scores from the matching data.
+The repository provides the
+[comprehension summary](../reference/pkueeg_comprehension_accuracy.tsv) for
+25 participants across three recording days. The association script uses
+`participant_id`, `session_id` (`ses-day1` through `ses-day3`), and
+`comprehension_accuracy` (a fraction in [0, 1]). First run the forward
+prediction command above for all participants and all days, using
+`"$PKUEEG_OUT/prediction"` as its output directory.
 
 ```bash
 python -B code/technical_validation/pkueeg_behavior_analysis.py \
-  --behavior /path/to/authorized_behavior_long.tsv \
-  --neural-summary /path/to/prediction/subject_day_summary.csv \
+  --behavior reference/pkueeg_comprehension_accuracy.tsv \
+  --neural-summary "$PKUEEG_OUT/prediction/subject_day_summary.csv" \
   --output-dir "$PKUEEG_OUT/behavior"
 ```
+
+This command computes the within-day statistics and produces a three-panel
+plot. The four-panel manuscript Figure 6 has a separate
+[entry point](../code/technical_validation/figure6/analyze.py): it expects a
+comprehension-summary workbook, an EEG-score workbook and a matching wide CSV
+of EEG scores. It does not take the public TSV directly.
 
 ## Legacy EEG preprocessing
 

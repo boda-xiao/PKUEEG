@@ -35,7 +35,7 @@ origin. The fastText software license and pretrained-vector license are distinct
   and [Apache-2.0 text](code/feature_extraction/stimulus_features/BERT_V3_APACHE-2.0.txt)
   describe the external model.
 
-Python dependencies and external tools keep their own licenses. No neural model
-weights, stimulus recordings/texts, or behavioral tables are added to this
-repository. Do not infer permission to redistribute separately obtained resources
+Python dependencies and external tools keep their own licenses. Neural model
+weights and stimulus recordings or texts are not redistributed here.
+Do not infer permission to redistribute separately obtained resources
 from this repository's license.

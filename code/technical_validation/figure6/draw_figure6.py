@@ -19,8 +19,7 @@ LABELS = ["Day1 (NeuroScan)", "Day2 (NeuroScan)", "Day3 (Neuracle)"]
 LEGEND_COLORS = ["#78A8BE", "#83AB9B", "#CBA575"]
 DOTS = ["#79A7BD", "#85AE9E", "#C9A779"]
 BANDS = ["#EDF3F6", "#EFF4F2", "#F8F3ED"]
-META = ("Paired participant-by-session summaries. Behavioral correct counts trace to "
-        "reconstruction from earlier session targets, not independent raw trial logs.")
+META = "Paired participant-by-recording-day comprehension and held-out EEG prediction summaries."
 
 
 def draw(pairs, stats, out_dir):

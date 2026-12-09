@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Analyze observed comprehension accuracy against neural speech tracking.
+"""Analyze session-level comprehension accuracy against neural speech tracking.
 
-The analysis requires an explicit external long-format behavior TSV and the
+Supply the repository reference/pkueeg_comprehension_accuracy.tsv and the
 participant-by-day out-of-sample correlations produced by
-``pkueeg_trf_prediction.py``. It contains no simulated or target correlations.
-Behavior data are not included in the current public release.
+``pkueeg_trf_prediction.py``.
 """
 
 from __future__ import annotations
@@ -179,7 +178,7 @@ def run_behavior_analysis(
     summary.to_csv(output_dir / "behavior_neural_summary.tsv", sep="\t", index=False)
     report = {
         "status": "complete",
-        "behavior_source": "explicit external TSV: observed session-level comprehension_accuracy",
+        "behavior_source": "supplied TSV: session-level comprehension_accuracy",
         "neural_source": "nested story-disjoint cross-validated envelope-to-EEG prediction",
         "permutations": permutations,
         "seed": seed,
@@ -193,7 +192,7 @@ def run_behavior_analysis(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--behavior", type=Path, required=True, help="External long-format behavior TSV; not distributed")
+    parser.add_argument("--behavior", type=Path, required=True, help="Long-format comprehension summary TSV (repository: reference/pkueeg_comprehension_accuracy.tsv)")
     parser.add_argument("--neural-summary", type=Path, default=DEFAULT_NEURAL)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--figures-dir", type=Path)

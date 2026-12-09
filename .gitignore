@@ -1,4 +1,4 @@
-# Data belong on OpenNeuro, not in this code-only repository.
+# EEG and stimulus data belong on OpenNeuro; the session-level summary is in reference/.
 /sub-*/
 /derivatives/
 /stimuli/
